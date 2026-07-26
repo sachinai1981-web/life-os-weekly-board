@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Board — Life OS</title>
+<meta name="description" content="Every signal from every app in one scorecard, plus the single lever to pull this week. Runs in your browser.">
+<style>
+:root{
+  --paper:oklch(96.5% 0.009 85);--leaf:oklch(98.5% 0.006 85);--ink:oklch(23% 0.014 60);
+  --muted:oklch(52% 0.012 70);--hair:oklch(84% 0.01 80);
+  --red:oklch(55% 0.192 27);--blue:oklch(46% 0.095 248);--blue-soft:oklch(46% 0.095 248 / 0.14);--good:oklch(52% 0.13 155);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --t-kicker:0.72rem;--t-caption:0.78rem;--t-small:0.9rem;
+  --t-body:clamp(1.02rem,0.96rem + 0.3vw,1.16rem);--t-h3:clamp(1.15rem,1rem + 0.7vw,1.5rem);--t-h1:clamp(2.4rem,1.5rem + 4vw,4.6rem);
+  --gap:clamp(1rem,0.6rem + 1.5vw,2rem);--edge:clamp(1.1rem,0.5rem + 3vw,4rem);--maxw:74rem;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);--muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);--blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}}
+:root[data-theme=dark]{--paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);--muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);--blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}
+*,*::before,*::after{box-sizing:border-box;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;}
+h1,h3{font-weight:600;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.015em;}
+h1{font-size:var(--t-h1);}h3{font-size:var(--t-h3);}
+a{color:var(--red);text-underline-offset:2px;}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px;}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--edge);}
+.masthead{border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--paper) 88%,transparent);backdrop-filter:saturate(1.2);}
+.masthead .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-block:.7rem;}
+.logo{font-family:var(--sans);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:var(--t-small);color:var(--ink);text-decoration:none;}.logo b{color:var(--red);}
+.nav-meta{font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);display:flex;gap:1rem;align-items:center;}
+.theme-btn{font:inherit;font-family:var(--mono);font-size:var(--t-caption);background:none;border:1px solid var(--hair);color:var(--muted);padding:.2rem .55rem;border-radius:999px;cursor:pointer;transition:color .2s var(--ease),border-color .2s var(--ease);}
+.theme-btn:hover{color:var(--red);border-color:var(--red);}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.16em;font-size:var(--t-kicker);font-weight:700;color:var(--red);}
+.caption{font-family:var(--sans);font-size:var(--t-caption);color:var(--muted);}
+.mono{font-family:var(--mono);}.tnum{font-variant-numeric:tabular-nums;}
+.rule{height:2px;background:var(--ink);border:0;margin:0;}
+.app-head{padding-block:clamp(1.6rem,1rem + 3vw,3.2rem) 1rem;}.app-head h1{margin-top:.3rem;}
+.app-head .dek{max-width:46ch;color:var(--muted);font-style:italic;margin-top:.6rem;}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);}
+.fig{padding:1rem;border-right:1px solid var(--hair);}.fig:last-child{border-right:0;}
+.fig .lbl{font-family:var(--sans);text-transform:uppercase;letter-spacing:.08em;font-size:var(--t-kicker);font-weight:700;color:var(--muted);}
+.fig .val{font-size:clamp(1.8rem,1.2rem + 2vw,2.8rem);line-height:1;margin-top:.35rem;font-variant-numeric:tabular-nums;}
+.fig .delta{font-family:var(--mono);font-size:var(--t-caption);margin-top:.35rem;}
+.fig .delta.up{color:var(--good);}.fig .delta.dn{color:var(--red);}
+.lever{border:1.5px solid var(--red);background:color-mix(in oklch,var(--red) 7%,transparent);padding:1.1rem 1.3rem;border-radius:4px;}
+.lever .h{font-family:var(--sans);text-transform:uppercase;letter-spacing:.1em;font-size:var(--t-kicker);font-weight:700;color:var(--red);}
+.lever .t{font-size:var(--t-h3);line-height:1.3;margin-top:.4rem;}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:.5rem;}
+.totals .t{border:1px solid var(--hair);border-radius:6px;padding:.55rem .65rem;text-align:center;}
+.totals .t .n{font-family:var(--mono);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.totals .t .k{font-family:var(--sans);font-size:var(--t-kicker);color:var(--muted);text-transform:capitalize;}
+.stack{display:flex;flex-direction:column;gap:var(--gap);}
+footer.foot{border-top:2px solid var(--ink);margin-top:clamp(2rem,1rem + 4vw,5rem);padding-block:1.4rem;}
+footer.foot .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:space-between;font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <a class="logo" href="../">LIFE&nbsp;<b>OS</b></a>
+  <div class="nav-meta"><span class="mono">No. 20 · Capture, Reason, Review</span>
+    <button class="theme-btn" id="themeBtn" type="button">☀ Paper</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="app-head">
+    <p class="kicker">🗓️ Review · runs in your browser</p>
+    <h1>Weekly Board</h1>
+    <p class="dek">Every signal from every app, rolled into one scorecard — and the single lever most
+      worth pulling this week.</p>
+  </section>
+  <hr class="rule">
+
+  <div class="stack" style="padding-block:var(--gap)">
+    <p class="caption" id="week"></p>
+    <div class="figrow" id="figs"></div>
+    <div class="lever"><div class="h">🎯 This week's one lever</div><div class="t" id="lever"></div>
+      <p class="caption" id="leverwhy" style="margin-top:.5rem"></p></div>
+    <div>
+      <h3 style="font-size:1.05rem">📦 What's on your spine</h3>
+      <div class="totals" id="totals" style="margin-top:.6rem"></div>
+    </div>
+    <p class="caption">Pure consumer — it reads what every other Life OS app records. Demo week shown
+      (a planted energy dip). Deterministic aggregates; the lever is chosen by the biggest week-over-week move.</p>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>WEEKLY BOARD · deterministic aggregation, in-browser</span>
+  <span><a href="../">← all apps</a></span>
+</div></footer>
+
+<script>
+"use strict";
+const round=(n,d=0)=>Math.round(n*10**d)/10**d;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* ---------- baked demo signals (a planted energy dip week) ---------- */
+const TODAY="2026-07-25";
+const JOURNAL=[{d:"2026-07-12",e:5},{d:"2026-07-14",e:4},{d:"2026-07-16",e:5},{d:"2026-07-18",e:4},{d:"2026-07-19",e:3},{d:"2026-07-21",e:3},{d:"2026-07-23",e:2},{d:"2026-07-25",e:4}];
+const TX=[{d:"2026-07-13",a:100},{d:"2026-07-16",a:80},{d:"2026-07-20",a:120},{d:"2026-07-24",a:90}];
+const FOCUS=[{d:"2026-07-14",m:90},{d:"2026-07-17",m:60},{d:"2026-07-22",m:120}];
+const PROOFS=["2026-07-12","2026-07-13","2026-07-15","2026-07-17","2026-07-19","2026-07-20","2026-07-21","2026-07-22","2026-07-24"];
+const TOTALS={idea:1,task:1,fact:1,correlation:1,decision:1,reframe:1,article:1,person:1,rule:1,image:1};
+/* ---------- engine (ported from board.py) ---------- */
+function weekBounds(today,wa){const end=new Date(today+"T00:00:00Z");end.setUTCDate(end.getUTCDate()-7*wa);const start=new Date(end);start.setUTCDate(start.getUTCDate()-6);return[start.toISOString().slice(0,10),end.toISOString().slice(0,10)];}
+const inR=(d,lo,hi)=>d>=lo&&d<=hi;
+function scorecard(today){const tw=weekBounds(today,0),pw=weekBounds(today,1);
+  const avgE=w=>{const v=JOURNAL.filter(j=>inR(j.d,w[0],w[1])).map(j=>j.e);return v.length?round(v.reduce((a,b)=>a+b,0)/v.length,2):null;};
+  const sumTx=w=>round(TX.filter(t=>inR(t.d,w[0],w[1])).reduce((a,t)=>a+t.a,0),2);
+  const sumF=w=>round(FOCUS.filter(f=>inR(f.d,w[0],w[1])).reduce((a,f)=>a+f.m,0),2);
+  const cntP=w=>PROOFS.filter(p=>inR(p,w[0],w[1])).length;
+  const metrics={energy:{this:avgE(tw),prior:avgE(pw),unit:"/5",goal:"up"},spend:{this:sumTx(tw),prior:sumTx(pw),unit:"$",goal:"down"},focus_min:{this:sumF(tw),prior:sumF(pw),unit:"min",goal:"up"},proofs:{this:cntP(tw),prior:cntP(pw),unit:"",goal:"up"}};
+  Object.values(metrics).forEach(m=>m.delta=round((m.this||0)-(m.prior||0),2));
+  return{today,week:{since:tw[0],until:tw[1]},metrics,totals:TOTALS};
+}
+function pickLever(sc){let best=null,bestRel=-1;for(const[name,m]of Object.entries(sc.metrics)){const t=m.this||0,p=m.prior||0,denom=Math.abs(p)||Math.abs(t)||1,rel=Math.abs(t-p)/denom;if(rel>bestRel){best=name;bestRel=rel;}}const m=sc.metrics[best];return{metric:best,this:m.this,prior:m.prior,delta:m.delta,goal:m.goal,rel:round(bestRel,3)};}
+const LABEL={energy:"energy",spend:"spending",focus_min:"focus minutes",proofs:"proofs / reps"};
+function phrase(l){const label=LABEL[l.metric],delta=l.delta,trend=delta>0?"up":delta<0?"down":"flat",good=l.goal==="up"?delta>=0:delta<=0;if(trend==="flat")return `${cap(label)} is your biggest lever but it barely moved — pick one concrete action to shift it this week.`;if(good)return `${cap(label)} moved the most and in the right direction (${trend} ${Math.abs(delta)}). Protect whatever you changed.`;return `${cap(label)} moved the most and the wrong way (${trend} ${Math.abs(delta)}). Make it this week's single lever.`;}
+
+const NAMES={energy:"⚡ Energy",spend:"💸 Spend",focus_min:"🎯 Focus",proofs:"✅ Proofs"};
+function fmt(key,v){if(v==null)return "—";if(key==="energy")return v+"/5";if(key==="spend")return "$"+v;if(key==="focus_min")return v+"m";return String(v);}
+function render(){
+  const sc=scorecard(TODAY),lever=pickLever(sc);
+  $("#week").textContent=`Week of ${sc.week.since} → ${sc.week.until} (vs the prior 7 days).`;
+  $("#figs").innerHTML=["energy","spend","focus_min","proofs"].map(k=>{const m=sc.metrics[k];const good=m.goal==="up"?m.delta>=0:m.delta<=0;const cls=m.delta===0?"":good?"up":"dn";return`<div class="fig"><div class="lbl">${NAMES[k]}</div><div class="val tnum">${fmt(k,m.this)}</div><div class="delta ${cls}">${m.delta>0?"+":""}${m.delta} vs last wk</div></div>`;}).join("");
+  $("#lever").textContent=phrase(lever);
+  $("#leverwhy").textContent=`Chosen deterministically: ${lever.metric} had the biggest week-over-week move (${lever.rel}× relative).`;
+  $("#totals").innerHTML=Object.entries(sc.totals).map(([k,n])=>`<div class="t"><div class="n">${n}</div><div class="k">${esc(k)}</div></div>`).join("");
+}
+const rootEl=document.documentElement;
+function theme(){return rootEl.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");}
+function paint(){$("#themeBtn").textContent=theme()==="dark"?"☾ Press Proof":"☀ Paper";}
+$("#themeBtn").addEventListener("click",()=>{rootEl.setAttribute("data-theme",theme()==="dark"?"light":"dark");paint();});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paint);paint();
+render();
+</script>
+</body>
+</html>
